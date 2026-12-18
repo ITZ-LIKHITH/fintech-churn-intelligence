@@ -1,0 +1,63 @@
+CREATE DATABASE IF NOT EXISTS fintech_churn_db CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
+USE fintech_churn_db;
+CREATE TABLE IF NOT EXISTS customers (
+ customer_id VARCHAR(32) PRIMARY KEY,
+ age SMALLINT NOT NULL,
+ region VARCHAR(32) NOT NULL,
+ employment_type VARCHAR(64) NOT NULL,
+ annual_income_inr DOUBLE NOT NULL,
+ account_tenure_months SMALLINT NOT NULL,
+ app_plan VARCHAR(32) NOT NULL,
+ risk_segment VARCHAR(32) NOT NULL,
+ monthly_transactions INT NOT NULL,
+ monthly_spend_inr DOUBLE NOT NULL,
+ average_balance_inr DOUBLE NOT NULL,
+ failed_payments_6m SMALLINT NOT NULL,
+ support_tickets_6m SMALLINT NOT NULL,
+ days_since_last_login INT NOT NULL,
+ has_savings_goal TINYINT NOT NULL CHECK (has_savings_goal IN (0,1)),
+ auto_save_enabled TINYINT NOT NULL CHECK (auto_save_enabled IN (0,1)),
+ churn_90d TINYINT NOT NULL CHECK (churn_90d IN (0,1)),
+ INDEX ix_customers_region_plan (region, app_plan)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS predictions (
+ prediction_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+ customer_id VARCHAR(32) NOT NULL,
+ model_version VARCHAR(80) NOT NULL,
+ prediction_source ENUM('historical_test','live','batch') NOT NULL,
+ source_record_key VARCHAR(80) NOT NULL,
+ prediction_timestamp DATETIME(6) NULL,
+ imported_at DATETIME(6) NOT NULL,
+ churn_probability DOUBLE NOT NULL CHECK (churn_probability BETWEEN 0 AND 1),
+ predicted_churn TINYINT NOT NULL CHECK (predicted_churn IN (0,1)),
+ actual_churn TINYINT NULL CHECK (actual_churn IN (0,1)),
+ risk_category VARCHAR(16) NOT NULL,
+ recommended_action VARCHAR(255) NULL,
+ classification_threshold DOUBLE NOT NULL,
+ medium_risk_threshold DOUBLE NOT NULL,
+ high_risk_threshold DOUBLE NOT NULL,
+ FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+ UNIQUE KEY uq_prediction_import (customer_id, model_version, prediction_source, source_record_key),
+ UNIQUE KEY uq_prediction_customer (prediction_id, customer_id),
+ INDEX ix_prediction_customer_time (customer_id, prediction_timestamp),
+ INDEX ix_prediction_source_risk (prediction_source, risk_category),
+ CHECK (prediction_source = 'historical_test' OR prediction_timestamp IS NOT NULL)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS retention_actions (
+ action_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+ customer_id VARCHAR(32) NOT NULL,
+ prediction_id BIGINT NULL,
+ action_key VARCHAR(80) NOT NULL UNIQUE,
+ action_type VARCHAR(100) NOT NULL,
+ status ENUM('planned','in_progress','completed','cancelled') NOT NULL DEFAULT 'planned',
+ notes TEXT NULL,
+ created_at DATETIME(6) NOT NULL,
+ completed_at DATETIME(6) NULL,
+ updated_at DATETIME(6) NULL,
+ cancelled_at DATETIME(6) NULL,
+ active_customer_id VARCHAR(32) GENERATED ALWAYS AS (CASE WHEN status IN ('planned','in_progress') THEN customer_id ELSE NULL END) STORED,
+ UNIQUE KEY uq_active_retention (active_customer_id, action_type),
+ FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+ FOREIGN KEY (prediction_id, customer_id) REFERENCES predictions(prediction_id, customer_id),
+ INDEX ix_action_customer_status (customer_id, status)
+) ENGINE=InnoDB;

@@ -1,0 +1,20 @@
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F5F7FB"
+secondaryBackgroundColor = "#E8EDF5"
+textColor = "#14243B"
+font = "sans serif"
+
+[theme.sidebar]
+backgroundColor = "#10223D"
+secondaryBackgroundColor = "#1A3456"
+textColor = "#F1F5F9"
+primaryColor = "#8CB8FF"
+
+[server]
+headless = true
+address = "127.0.0.1"
+
+[browser]
+gatherUsageStats = false

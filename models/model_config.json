@@ -1,0 +1,32 @@
+{
+    "model_name": "Logistic Regression",
+    "classification_threshold": 0.13,
+    "high_risk_threshold": 0.13,
+    "medium_risk_threshold": 0.065,
+    "selected_features": [
+        "age",
+        "region",
+        "employment_type",
+        "annual_income_inr",
+        "account_tenure_months",
+        "app_plan",
+        "monthly_transactions",
+        "monthly_spend_inr",
+        "average_balance_inr",
+        "failed_payments_6m",
+        "support_tickets_6m",
+        "days_since_last_login",
+        "has_savings_goal",
+        "auto_save_enabled"
+    ],
+    "target_column": "churn_90d",
+    "test_metrics": {
+        "Accuracy": 0.9244,
+        "Precision": 0.24036511156186613,
+        "Recall": 0.237,
+        "F1-Score": 0.23867069486404835,
+        "ROC-AUC": 0.7388930000000001,
+        "PR-AUC (AP)": 0.17809564661328875
+    },
+    "calibration_applied": true
+}

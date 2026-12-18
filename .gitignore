@@ -1,0 +1,56 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Credentials and local secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Database dumps and backups
+*.sql.gz
+*.dump
+*.bak
+*dump*.sql
+/backups/
+
+# Local datasets, customer-level prediction reports, and profiling outputs
+/data/
+/outputs/
+/reports/
+/exports/
+*.csv.gz
+*.parquet
+*.tmp
+
+# Large binary and trained model/preprocessing artifacts
+/artifacts/
+/models/*.joblib
+/models/*.pkl
+
+# Runtime outputs and logs (preserve directory placeholder)
+/runtime/*
+!/runtime/.gitkeep
+*.log
+
+# Notebooks may contain customer records in saved cell outputs
+*.ipynb
+.ipynb_checkpoints/
+
+# IDE and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
